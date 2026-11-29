@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<title>NirmaanRate Plan v3: Review, Redesign, Go Live</title>
+<style>
+  :root {
+    --board: #14201c; --board2: #1c2b26; --chalk: #f2efe6; --slip: #fffdf7; --ink: #0e1a24; --ink2: #3a4651;
+    --rule: #d8d2c4; --line: #6b7782; --hazard: #ffc700; --fresh: #1e6b3c; --freshbg: #e3f0e6;
+    --aging: #8a5300; --agingbg: #f7ecd5; --stale: #b3261e; --stalebg: #f8e3e0; --brick: #a2401f;
+  }
+  @page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: var(--ink); font-size: 10.5pt; line-height: 1.5; margin: 0; }
+  h1, h2, h3 { font-family: "Segoe UI", Arial, sans-serif; line-height: 1.2; margin: 0 0 6pt; }
+  h1 { font-size: 26pt; font-weight: 800; }
+  h2 { font-size: 17pt; font-weight: 800; margin-top: 4pt; padding-bottom: 4pt; border-bottom: 3px solid var(--ink); }
+  h3 { font-size: 12pt; font-weight: 700; margin-top: 12pt; }
+  p { margin: 0 0 7pt; }
+  ul, ol { margin: 0 0 8pt; padding-left: 16pt; }
+  li { margin-bottom: 2.5pt; }
+  small, .muted { color: var(--ink2); }
+  .page { page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 9pt; background: #efece3; padding: 0 3pt; border-radius: 2pt; }
+  pre { font-family: Consolas, monospace; font-size: 8.6pt; background: var(--board); color: var(--chalk); padding: 7pt 9pt; border-radius: 3pt; white-space: pre-wrap; margin: 4pt 0 8pt; break-inside: avoid; }
+  table { width: 100%; border-collapse: collapse; margin: 4pt 0 10pt; font-size: 9.2pt; }
+  th { background: var(--board); color: var(--chalk); text-align: left; padding: 4pt 6pt; font-weight: 600; }
+  td { padding: 4pt 6pt; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  tr { break-inside: avoid; }
+  .cover { background: var(--board); color: var(--chalk); margin: -16mm -15mm 0; padding: 30mm 18mm 18mm; min-height: 297mm; }
+  .cover h1 { color: var(--chalk); font-size: 34pt; }
+  .cover .tape { height: 10pt; background: repeating-linear-gradient(-45deg, var(--hazard) 0 12px, var(--ink) 12px 24px); margin: 14pt 0 18pt; width: 60%; }
+  .cover .meta td { color: var(--chalk); border-bottom: 1px solid #34463f; font-size: 10pt; }
+  .cover .meta td:first-child { color: #b8c2bb; width: 34%; }
+  .board { background: var(--board); color: var(--chalk); border-radius: 4pt; padding: 10pt 12pt; margin: 8pt 0; }
+  .board .row { display: flex; justify-content: space-between; border-bottom: 1px dashed #34463f; padding: 4pt 0; font-family: Consolas, monospace; }
+  .card { background: var(--slip); border: 1px solid var(--rule); border-top: 2px dashed var(--line); border-radius: 4pt; padding: 8pt 10pt; margin: 6pt 0; break-inside: avoid; }
+  .key { background: var(--slip); border-left: 5px solid var(--ink); padding: 8pt 11pt; margin: 8pt 0; break-inside: avoid; }
+  .bad { border-left-color: var(--stale); background: var(--stalebg); }
+  .good { border-left-color: var(--fresh); background: var(--freshbg); }
+  .eli5 { background: #fff8d6; border: 1.5px solid var(--hazard); border-radius: 4pt; padding: 7pt 10pt; margin: 6pt 0 10pt; break-inside: avoid; }
+  .eli5 b:first-child { text-transform: uppercase; font-size: 8.5pt; letter-spacing: .08em; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8pt; }
+  .tag { display: inline-block; font-size: 8pt; font-weight: 700; padding: 0 5pt; border-radius: 2pt; border: 1px solid; }
+  .t-done { color: var(--fresh); background: var(--freshbg); }
+  .t-part { color: var(--aging); background: var(--agingbg); }
+  .t-todo { color: var(--stale); background: var(--stalebg); }
+  img.shot { width: 100%; border: 1px solid var(--rule); border-radius: 3pt; }
+  .cap { font-size: 8.5pt; color: var(--ink2); margin-top: 2pt; }
+  .wf { border: 1.5px solid var(--ink); border-radius: 4pt; background: #fff; padding: 6pt; font-size: 8.4pt; break-inside: avoid; }
+  .wf .bar { background: var(--board); color: var(--chalk); padding: 4pt 6pt; border-radius: 2pt; display: flex; justify-content: space-between; }
+  .wf .box { border: 1px dashed var(--line); border-radius: 3pt; padding: 5pt; margin-top: 5pt; background: var(--chalk); }
+  .wf .btn { display: inline-block; background: var(--ink); color: var(--slip); padding: 2pt 7pt; border-radius: 2pt; margin: 2pt 2pt 0 0; }
+  .wf .btn.alt { background: #fff; color: var(--ink); border: 1px solid var(--ink); }
+  .wf .btn.hz { background: var(--hazard); color: var(--ink); border: 1px solid var(--ink); }
+  .swatch { display: flex; gap: 6pt; flex-wrap: wrap; margin: 6pt 0; }
+  .swatch div { width: 84pt; font-size: 7.8pt; border: 1px solid var(--rule); border-radius: 3pt; overflow: hidden; background: #fff; }
+  .swatch span { display: block; height: 26pt; }
+  .swatch p { margin: 2pt 4pt; }
+  .step { counter-increment: step; position: relative; padding-left: 26pt; margin: 6pt 0; break-inside: avoid; }
+  .step::before { content: counter(step); position: absolute; left: 0; top: 0; width: 18pt; height: 18pt; border-radius: 50%; background: var(--ink); color: var(--slip); font-weight: 700; text-align: center; line-height: 18pt; font-size: 9pt; }
+  .steps { counter-reset: step; }
+  .footer-note { font-size: 8pt; color: var(--ink2); border-top: 1px solid var(--rule); padding-top: 4pt; margin-top: 10pt; }
+</style>
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<section class="page cover">
+  <p style="letter-spacing:.2em;font-size:9pt;color:#b8c2bb;">PRODUCT &amp; TECHNICAL PLAN · VERSION 3</p>
+  <h1>NirmaanRate<br>Review, Redesign,<br>Go Live</h1>
+  <div class="tape"></div>
+  <p style="font-size:13pt;max-width:150mm;">An honest senior review of the project, the real reasons behind the errors we hit, a full UI/UX redesign plan (made with UI/UX Pro Max), and a step-by-step plan to put the website live on the internet for free.</p>
+  <div class="board" style="background:#1c2b26;max-width:120mm;margin-top:16pt;">
+    <div class="row"><span>OPC 53 cement · 50 kg</span><span>₹ 348 ▼0.6%</span></div>
+    <div class="row"><span>TMT Fe500D 12 mm · kg</span><span>₹ 61.2 ▬</span></div>
+    <div class="row" style="border:0"><span>M-Sand · tonne</span><span>₹ 1,020 ▲0.4%</span></div>
+  </div>
+  <table class="meta" style="max-width:150mm;margin-top:22pt;">
+    <tr><td>Prepared for</td><td>Suhan · internship project</td></tr>
+    <tr><td>Date</td><td>28 November 2026</td></tr>
+    <tr><td>Replaces</td><td>Plan v2 (27 Nov 2026) for UI and deployment; v2 stays the source for data rules</td></tr>
+    <tr><td>Hosting budget</td><td>Free tiers only (₹0 / month)</td></tr>
+    <tr><td>How it was made</td><td>3 research and review agents + web research + UI/UX Pro Max + a full read of the code</td></tr>
+  </table>
+</section>
+
+<!-- ============ SHORT VERSION ============ -->
+<section class="page">
+  <h2>1. The short version</h2>
+  <div class="eli5"><b>Explain like I'm 5</b><br>
+  You built a shop window that shows today's prices for cement, steel and sand from many dealers, and tells you which dealer is really cheapest once tax and delivery are added. The shop works well inside your own computer. But the teachers can only check it on the internet, and right now it is not on the internet. Also, a few things break when one part is switched off, and the front door (home page, login) looks plain. This plan fixes those three things, in that order.</div>
+
+  <h3>Where the project stands today</h3>
+  <table>
+    <tr><th style="width:34%">Area</th><th style="width:16%">Status</th><th>In one line</th></tr>
+    <tr><td>7 pages from the brief</td><td><span class="tag t-done">Done</span></td><td>Materials, Compare, Supplier profile, Inquiries, Dashboard, Login, Admin, all linked.</td></tr>
+    <tr><td>Price comparison and supplier listing</td><td><span class="tag t-done">Done</span></td><td>Landed cost (price + GST + transport), stale prices never "lowest", sorting, filters, bookmarks.</td></tr>
+    <tr><td>Realistic data</td><td><span class="tag t-done">Done</span></td><td>16 materials, 16 sample dealers, ~2,700 dated Karnataka prices.</td></tr>
+    <tr><td>Security and validation</td><td><span class="tag t-part">Good, gaps</span></td><td>Strong basics; missing password reset, email check, "log out everywhere".</td></tr>
+    <tr><td>Testing</td><td><span class="tag t-part">Good, gaps</span></td><td>24 API tests + 7 browser journeys; no automatic test run on every change (CI).</td></tr>
+    <tr><td>User interface</td><td><span class="tag t-part">Works, plain</span></td><td>No real home page, basic login, no "use my location".</td></tr>
+    <tr><td>Live website link</td><td><span class="tag t-todo">Missing</span></td><td>The brief only accepts a live link. This is the biggest risk.</td></tr>
+  </table>
+
+  <div class="key"><b>Instructor's grade today: 74 / 100.</b> With the live link and automatic tests it becomes about 88. With the UI redesign in this plan it can reach the 90s.</div>
+
+  <h3>The plan in three phases</h3>
+  <div class="grid3">
+    <div class="card"><b>Phase A · Fix the roots</b><br><small>2 days</small><br>One command starts everything, a clear "server waking up" message instead of a bare error, automatic tests on every push.</div>
+    <div class="card"><b>Phase B · Redesign</b><br><small>6 days</small><br>New home page, new login and sign-up, "use my location", Kannada toggle, WhatsApp buttons, stronger security.</div>
+    <div class="card"><b>Phase C · Go live</b><br><small>1 day + checks</small><br>GitHub, then Render (API + database) and Vercel (website), all free. Monitoring and a smoke test.</div>
+  </div>
+
+  <h3>A note on tools you asked for</h3>
+  <ul>
+    <li><b>Perplexity AI</b> is not available in this workspace (the only Perplexity connection here imports dashboards, it cannot search). The same research was done with web search by three agents, and every fact in sections 6 and 7 has a source in section 9.</li>
+    <li><b>Graphify</b> needs to be signed in first (type <code>/mcp</code> in Claude Code). The code was traced by reading it directly instead.</li>
+    <li><b>UI/UX Pro Max</b> was used for the design system, the home-page pattern, and the login and form rules in section 5.</li>
+  </ul>
+</section>
+
+<!-- ============ INSTRUCTOR REVIEW ============ -->
+<section class="page">
+  <h2>2. Instructor review</h2>
+  <p>Graded the way an internship panel would, against the brief's own criteria. The panel can only open a live link, so that criterion is a gate.</p>
+  <table>
+    <tr><th style="width:30%">Criterion</th><th style="width:10%">Score</th><th>Why</th></tr>
+    <tr><td>6 to 8 interconnected pages</td><td>14 / 15</td><td>Exactly the brief's 7 pages, and they change with the user's role.</td></tr>
+    <tr><td>Comparison and supplier listing work</td><td>18 / 20</td><td>Landed-cost ladder, stale never lowest, sort by price, rating and distance, bookmarks and inquiries. All covered by tests.</td></tr>
+    <tr><td>Realistic pricing data</td><td>9 / 10</td><td>Dated prices with sensible ranges per material and city.</td></tr>
+    <tr><td>Validation and secure login</td><td>13 / 15</td><td>Server-side checks on every form, hashed passwords, secure cookie, rate limits, blocked users kicked out. Missing: password reset and "log out everywhere".</td></tr>
+    <tr><td>Fully tested</td><td>11 / 15</td><td>24 API tests and 7 browser journeys on their own database. Missing: tests running automatically, checks for page errors.</td></tr>
+    <tr><td>Live deployed link</td><td>0 / 15</td><td>Not deployed yet, and the folder is not in Git, so no host can pull it.</td></tr>
+    <tr><td>Architecture and documents</td><td>9 / 10</td><td>Clean layers, pricing rules in one place, safe database changes. Some README details are out of date.</td></tr>
+    <tr><td><b>Total</b></td><td><b>74</b></td><td>About 88 once live with automatic tests.</td></tr>
+  </table>
+
+  <h3>The 5 questions the panel will most likely ask</h3>
+  <table>
+    <tr><th style="width:33%">Question</th><th>What a strong answer says</th></tr>
+    <tr><td>How do you decide which dealer is "lowest"?</td><td>Landed cost = price × quantity + GST + transport by distance. A price older than 30 days is never called lowest. A sudden jump over 30% waits for an admin. Old prices are never overwritten, only added.</td></tr>
+    <tr><td>Why is your login secure?</td><td>Password hashed with bcrypt. Session in an httpOnly cookie that page scripts cannot read. Writes only accepted from our own site. Login slowed down after 5 wrong tries per email. Same response time whether or not an email exists.</td></tr>
+    <tr><td>How do live prices reach the screen?</td><td>Supplier saves a price, the database records an event and rings a bell (NOTIFY), the server pushes it to open pages (SSE). If the connection drops, the page asks for what it missed. Be honest about the "lost event" bug and how the test proved the fix.</td></tr>
+    <tr><td>A page shows an error in production. How do you find the cause?</td><td>Check the website, then the API health, then the database, in that order, and read the API log. Explain why a clear "API unreachable" message matters (section 3, error 1).</td></tr>
+    <tr><td>Show your tests. What is not tested?</td><td>Run them live. Say what they cover, how database changes ship without losing data, and what is not covered yet (automatic runs, visual checks).</td></tr>
+  </table>
+</section>
+
+<!-- ============ ROOT CAUSES ============ -->
+<section class="page">
+  <h2>3. Root causes, not patches</h2>
+  <div class="eli5"><b>Explain like I'm 5</b><br>
+  A patch is putting a plaster on a leak. A root-cause fix is finding the broken pipe. Many of our errors came from the same four broken pipes, so fixing those four stops whole families of errors, not just the ones we already saw.</div>
+
+  <h3>The four broken pipes</h3>
+  <div class="grid2">
+    <div class="key bad"><b>1. No "is everything ready?" signal.</b> When the API or database is off, the website just says "500 error", which looks the same as a real bug.</div>
+    <div class="key bad"><b>2. No one-command start.</b> Database, API and website are started by hand in three places, so one is easy to forget or start twice.</div>
+    <div class="key bad"><b>3. Tests not fully separate.</b> Some tests share the computer's database server and depend on running in a fixed order.</div>
+    <div class="key bad"><b>4. Data and schema not checked against the database.</b> Test data and table changes were once written by hand without the database confirming them.</div>
+  </div>
+
+  <h3>Every error we hit, traced to its root</h3>
+  <table>
+    <tr><th style="width:24%">What went wrong</th><th style="width:28%">Real cause</th><th style="width:30%">Proper fix (removes the whole class)</th><th>Status</th></tr>
+    <tr><td>Every <code>/api</code> call showed 500</td><td>API on port 4000 was not running; the website turned "nobody answered" into a plain 500.</td><td>Health check that also asks the database; website shows "Server is waking up, retrying…"; one command starts everything in order.</td><td><span class="tag t-todo">To do (A1, A2)</span></td></tr>
+    <tr><td>"Another next dev server is already running"</td><td>Two tools each started the website; nothing knew the other had.</td><td>One root <code>npm run dev</code> that starts or reuses each part.</td><td><span class="tag t-part">Partly (A2)</span></td></tr>
+    <tr><td>All test inquiries had id 1</td><td>Ids were calculated before the list was filled.</td><td>Let the database give ids, or check ids are unique before saving.</td><td><span class="tag t-part">Fixed, check missing (A5)</span></td></tr>
+    <tr><td>Buyers could not see their inquiries</td><td>One SQL query served three roles and left a value unused.</td><td>Use every value or one query per role; a test per role.</td><td><span class="tag t-done">Fixed + tested</span></td></tr>
+    <tr><td>New rule never reached the dev database</td><td>Tables were rebuilt from one file; changes did not travel to existing databases.</td><td>Numbered migrations applied once each (done); add file checksums and refuse to start with unapplied ones.</td><td><span class="tag t-part">Mostly fixed (A4)</span></td></tr>
+    <tr><td>Live price could be lost after a reconnect</td><td><code>0</code> was used to mean "not set", but 0 is a real value on an empty database.</td><td><code>null</code> means "not set" (done); stream state resettable per test.</td><td><span class="tag t-done">Fixed + tested</span></td></tr>
+    <tr><td>Login heading flickered</td><td>Page used the browser's <code>window</code> while rendering on the server.</td><td>Fixed base for the check (done); browser tests fail on any page error.</td><td><span class="tag t-part">Fixed, guard missing (A3)</span></td></tr>
+    <tr><td>Database off after a reboot</td><td>Project database only starts when typed by hand.</td><td>Start it as part of the one-command start, or install it as a Windows service.</td><td><span class="tag t-todo">To do (A2)</span></td></tr>
+  </table>
+</section>
+
+<!-- ============ PHASE A ============ -->
+<section class="page">
+  <h2>4. Phase A · Fix the roots (2 days)</h2>
+  <p>Do these before the redesign. Each one removes a family of errors and makes deployment safer.</p>
+  <table>
+    <tr><th style="width:7%">#</th><th style="width:30%">Fix</th><th>What it means in plain words</th><th style="width:8%">Effort</th></tr>
+    <tr><td>A1</td><td>Readiness and friendly 503</td><td><code>/api/health</code> also runs <code>SELECT 1</code> on the database. When the API cannot be reached, the website shows "Server is waking up, this takes about a minute on the free plan" and retries by itself, instead of "500".</td><td>S</td></tr>
+    <tr><td>A2</td><td>One-command start</td><td>A root <code>npm run dev</code> that starts the database (if stopped), runs migrations, starts the API, waits until healthy, then starts the website. The Claude preview uses the same command.</td><td>M</td></tr>
+    <tr><td>A3</td><td>Browser tests catch page errors</td><td>Any console error, page crash, hydration warning or failed <code>/api</code> call fails the test run.</td><td>S</td></tr>
+    <tr><td>A4</td><td>Migration safety</td><td>Store a fingerprint of each migration file; refuse to start if a migration is missing or was edited after being applied.</td><td>S</td></tr>
+    <tr><td>A5</td><td>Seed self-check</td><td>Before inserting sample data, check every id is unique and every link points to something real.</td><td>S</td></tr>
+    <tr><td>A6</td><td>Tests fully separate</td><td>Remove the "must run first" test and fixed waits; each test file gets a clean state.</td><td>M</td></tr>
+    <tr><td>A7</td><td>Automatic tests (CI)</td><td>GitHub Actions runs API tests (with a Postgres service), lint, build and browser tests on every push. Deploy only when green.</td><td>M</td></tr>
+    <tr><td>A8</td><td>Docs match reality</td><td>Add <code>PROXY_SECRET</code> to <code>.env.example</code> and the README's production list; update test counts.</td><td>S</td></tr>
+  </table>
+  <div class="eli5"><b>Explain like I'm 5</b><br>
+  Today you switch on the lights in three rooms with three switches. A2 is one switch for the whole house. A1 is a little sign on the door that says "lights warming up, wait a minute" instead of a dark room that looks broken.</div>
+
+  <h3>Before: what the website looks like today</h3>
+  <div class="grid2">
+    <div><img class="shot" src="materials.png"><div class="cap">Materials rate board (today). Keep: palette, rate-board idea, data.</div></div>
+    <div><img class="shot" src="compare.png"><div class="cap">Compare page (today). Keep: landed-cost ladder and freshness labels.</div></div>
+  </div>
+</section>
+
+<!-- ============ UI/UX REDESIGN ============ -->
+<section class="page">
+  <h2>5. Phase B · UI/UX redesign (UI/UX Pro Max)</h2>
+  <div class="eli5"><b>Explain like I'm 5</b><br>
+  You told us you like the colours and the data. So we keep the paint and the furniture, and rebuild the front door (home page), the lock (login and sign-up), and add a "where am I?" button (location), so a contractor standing on a building site with a phone gets the answer in two taps.</div>
+
+  <h3>What stays (you liked it)</h3>
+  <div class="swatch">
+    <div><span style="background:#14201c"></span><p><b>Board slate</b> #14201C<br>rate board, header</p></div>
+    <div><span style="background:#f2efe6"></span><p><b>Chalk</b> #F2EFE6<br>page background</p></div>
+    <div><span style="background:#fffdf7"></span><p><b>Rate slip</b> #FFFDF7<br>cards</p></div>
+    <div><span style="background:#0e1a24"></span><p><b>Ink</b> #0E1A24<br>text, main buttons</p></div>
+    <div><span style="background:#ffc700"></span><p><b>Hazard</b> #FFC700<br>best offer only</p></div>
+    <div><span style="background:#1e6b3c"></span><p><b>Fresh</b> #1E6B3C<br>fresh, verified</p></div>
+    <div><span style="background:#b3261e"></span><p><b>Stale</b> #B3261E<br>stale, errors</p></div>
+    <div><span style="background:#a2401f"></span><p><b>Brick</b> #A2401F<br>links</p></div>
+  </div>
+  <p>The dataset (16 materials, 16 sample dealers, ~2,700 prices) and every pricing rule stay exactly as they are.</p>
+
+  <h3>What UI/UX Pro Max recommends (and how we adapt it)</h3>
+  <table>
+    <tr><th style="width:28%">Pro Max output</th><th>How we use it</th></tr>
+    <tr><td>Pattern: <b>Hero-centric home page</b>, one main call to action, sticky header button</td><td>New home page (below). One main button: "See today's rates near me".</td></tr>
+    <tr><td>Style: <b>Minimalism / Swiss</b>, high contrast, grid, clear hierarchy, fast loading</td><td>Matches the rate-board idea. Keep 4 px corners, no gradients, no shadows; boldness only on the best offer.</td></tr>
+    <tr><td>Suggested colours: industrial grey + safety orange</td><td>We keep <b>your</b> palette instead (same mood: slate + safety yellow). Pro Max's contrast rules still apply: text 4.5:1, controls 3:1.</td></tr>
+    <tr><td>Suggested type: Roboto (Android-friendly)</td><td>Keep Archivo for headings and IBM Plex for text, add <b>Noto Sans Kannada</b> (only the characters used) for the Kannada toggle.</td></tr>
+    <tr><td>Forms: show/hide password, allow password managers and paste, loading then success/error, visible labels</td><td>Applied to the new login and sign-up (below). Already partly done; finish it.</td></tr>
+    <tr><td>Avoid: poor image quality, purple/pink gradients, emoji icons</td><td>Real material photos (compressed WebP, lazy-loaded), SVG icons only.</td></tr>
+  </table>
+
+</section>
+
+<section class="page">
+  <h3>New home page</h3>
+  <div class="wf">
+    <div class="bar"><b>N NirmaanRate</b><span>Materials · Sign in · ಕನ್ನಡ / EN</span></div>
+    <div class="box"><b style="font-size:12pt">Today's building material rates, near you.</b><br>Verified dealers. GST and delivery added. Updated live.<br>
+      <span class="btn hz">◉ Use my location</span><span class="btn alt">Choose city ▾</span>
+      <div class="cap">Location is optional. We only use it to find your city and nearest dealers.</div></div>
+    <div class="box" style="display:flex;gap:6pt;">
+      <div style="flex:1"><b>Mangaluru</b><br>OPC 53 ₹348 · 12 mm TMT ₹61.2</div>
+      <div style="flex:1"><b>Bengaluru</b><br>OPC 53 ₹357 · 12 mm TMT ₹63.4</div>
+      <div style="flex:1"><b>Mysuru</b><br>OPC 53 ₹340 · 12 mm TMT ₹60.3</div></div>
+    <div class="box"><b>How it works</b> · 1 Pick material · 2 See landed cost from every dealer · 3 Call, WhatsApp or send an inquiry</div>
+    <div class="box"><b>Why trust it</b> · Admin-verified dealers (GSTIN checked) · Every price shows when it was updated · Price jumps over 30% are checked</div>
+    <div class="box"><b>For dealers</b> · "List your rates free" <span class="btn">Register as dealer</span></div>
+  </div>
+  <p class="cap">Wireframe, not final art. Sections follow Pro Max's hero-centric pattern: hero, value strip, proof, single call to action. City prices shown are illustrative.</p>
+  <h3>Location access, done politely</h3>
+  <div class="grid2">
+    <div>
+      <ol>
+        <li><b>Never ask on page load.</b> Only when the user taps "Use my location". Browsers block or annoy otherwise.</li>
+        <li><b>Say why first:</b> "To show your city and the nearest dealers. We don't store your exact location."</li>
+        <li>Use the browser's location once, find the <b>nearest city and area</b>, then forget the coordinates. Save only the city id (already done today with <code>rememberCity</code>).</li>
+        <li><b>If refused or unavailable</b>, fall back to the city list with no error message. Never block the page.</li>
+        <li>On Compare, pre-select the nearest <b>delivery area</b> so the transport estimate is right without typing.</li>
+        <li>Works only on HTTPS. It will work once live (Vercel gives HTTPS); locally it works on <code>localhost</code>.</li>
+      </ol>
+    </div>
+    <div class="wf">
+      <div class="bar"><b>Find dealers near you</b><span>✕</span></div>
+      <div class="box">◉ NirmaanRate would like to use your location to show <b>your city</b> and the <b>nearest dealers</b>.<br><br>We keep only your city. You can change it any time.<br>
+      <span class="btn hz">Use my location</span><span class="btn alt">Choose city instead</span></div>
+      <div class="cap">Our own explanation screen, shown before the browser's permission popup.</div>
+    </div>
+  </div>
+
+</section>
+
+<section class="page">
+  <h3>New login and sign-up</h3>
+  <div class="grid2">
+    <div class="wf">
+      <div class="bar"><b>Sign in</b><span>Register</span></div>
+      <div class="box">Email <br>[ you@example.com ]<br>Password <br>[ •••••••• ] <span class="btn alt">Show</span><br>
+        <span class="btn">Sign in</span> <span style="color:var(--brick)">Forgot password?</span></div>
+      <div class="box">New here? <b>I'm buying materials</b> · <b>I'm a dealer</b></div>
+      <div class="cap">Split screen on desktop: form on the left, the rate board as the picture on the right.</div>
+    </div>
+    <div>
+      <ul>
+        <li><b>Choose your role first</b> ("I'm buying" / "I'm a dealer"), then show only the fields that role needs.</li>
+        <li>Dealer sign-up in <b>2 short steps</b>: account, then business (GSTIN, area). Progress shown: "Step 1 of 2".</li>
+        <li>Show/hide password, password managers and paste allowed, a simple strength hint ("add a number").</li>
+        <li><b>Forgot password</b>: email a one-time link valid for 30 minutes.</li>
+        <li><b>Confirm email</b> before a dealer can post prices.</li>
+        <li>Clear errors next to the field and a summary at the top (already built; keep it).</li>
+        <li>Phone OTP is a later upgrade: SMS costs money, and the budget is free tiers.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Page-by-page upgrades (from the UX research)</h3>
+  <table>
+    <tr><th style="width:22%">Page</th><th>Upgrade</th></tr>
+    <tr><td>Materials</td><td>City chips; each material shows median price, min-to-max range, "vs last week" chip with ▲/▼ and text, "updated 3 h ago · 12 dealers"; share the rate card to WhatsApp.</td></tr>
+    <tr><td>Compare</td><td>Every row says unit, "GST extra / incl." and time; Call and WhatsApp buttons (pre-filled message) at least 44 px tall; a table view with sticky dealer columns on desktop.</td></tr>
+    <tr><td>Supplier profile</td><td>Badges: Verified, GST registered, years in business, response rate; sticky bottom bar with Call · WhatsApp · Send inquiry.</td></tr>
+    <tr><td>Dashboard (dealer)</td><td>One screen "Update today's rates": big number boxes, "same as yesterday" per row, one Save. Reminder when a price is older than 7 days.</td></tr>
+    <tr><td>Inquiries</td><td>Statuses Sent / Quoted / Closed; buyer's phone shown to the dealer only after the buyer sends an inquiry.</td></tr>
+    <tr><td>Admin</td><td>Verification queue with GSTIN check; price-alarm list (over 2× median or stale) with Approve / Flag; small trend line per city.</td></tr>
+    <tr><td>Everywhere</td><td>Kannada / English toggle in the header; high-contrast status colours always paired with an icon or word (sunlight on site washes out colour).</td></tr>
+  </table>
+</section>
+
+<section class="page">
+  <h3>Rules every screen must pass</h3>
+  <div class="grid2">
+    <div class="key good"><b>Accessibility (WCAG 2.2 AA)</b>
+      <ul style="margin-top:4pt">
+        <li>Text contrast 4.5:1, buttons and borders 3:1.</li>
+        <li>Tap targets at least 24 × 24 px (we use 44 px).</li>
+        <li>Never colour alone: freshness and status always have a word.</li>
+        <li>No puzzle or memory test to log in; paste allowed.</li>
+        <li>Visible focus ring; every input has a label.</li>
+        <li>Reduced-motion setting respected.</li>
+      </ul></div>
+    <div class="key good"><b>Speed on a budget Android phone</b>
+      <ul style="margin-top:4pt">
+        <li>Largest content shows in 2.5 s or less (LCP).</li>
+        <li>Taps respond in 200 ms or less (INP).</li>
+        <li>Nothing jumps while loading (CLS 0.1 or less).</li>
+        <li>JavaScript about 100 KB or less on first load.</li>
+        <li>Charts and photos load only when needed.</li>
+        <li>Pages rendered on the server first.</li>
+      </ul></div>
+  </div>
+
+  <h3>Patterns to avoid (seen on other sites)</h3>
+  <ul>
+    <li>"Get best price" with the price hidden. We always show the number.</li>
+    <li>Sending one inquiry to many dealers without asking. Users complain of "20 calls every day". We send only to the dealer the buyer picks.</li>
+    <li>Forcing login just to see prices. Prices stay public.</li>
+    <li>Mixed units and unclear GST. Every price says unit and GST status.</li>
+    <li>Grey-on-white or pastel text, and heavy charts on the first screen.</li>
+  </ul>
+
+  <h3>Security upgrades in Phase B</h3>
+  <table>
+    <tr><th style="width:30%">Add</th><th>Why, in plain words</th></tr>
+    <tr><td>Password reset by email link</td><td>People forget passwords; without it they make new accounts.</td></tr>
+    <tr><td>Email confirmation for dealers</td><td>Stops fake dealer accounts from posting prices.</td></tr>
+    <tr><td>"Log out everywhere" (session version)</td><td>If a phone is lost, the old login stops working at once instead of lasting 7 days.</td></tr>
+    <tr><td>Security headers on the website (CSP, HSTS)</td><td>Tells browsers to load scripts only from us and always use HTTPS.</td></tr>
+    <tr><td>Admin action log</td><td>Records who verified, blocked or approved what, and when.</td></tr>
+    <tr><td><code>npm audit</code> in CI</td><td>Warns when a library we use has a known security hole.</td></tr>
+  </table>
+  <p class="muted">Free email sending for reset links: a free transactional email plan (for example Resend or Brevo) is enough at this size; check its daily limit before choosing.</p>
+
+</section>
+
+<!-- ============ DEPLOYMENT ============ -->
+<section class="page">
+  <h2>6. Phase C · Go live, free (real-time)</h2>
+  <div class="eli5"><b>Explain like I'm 5</b><br>
+  Your website has three parts: the shop front (Next.js), the shop keeper (the API) and the notebook of prices (the database). We rent free space for each: Vercel holds the shop front, Render holds the shop keeper and the notebook in Singapore, close to India. When a dealer changes a price, the shop keeper shouts it straight to every open phone, which is the "real-time" part.</div>
+
+  <svg viewBox="0 0 640 170" width="100%" style="margin:4pt 0 8pt" font-family="Segoe UI, Arial" font-size="11">
+    <rect x="4" y="50" width="120" height="60" rx="5" fill="#fffdf7" stroke="#0e1a24"/><text x="64" y="76" text-anchor="middle" font-weight="700">Phone / browser</text><text x="64" y="94" text-anchor="middle" fill="#3a4651">contractor, dealer</text>
+    <rect x="200" y="10" width="160" height="60" rx="5" fill="#14201c"/><text x="280" y="36" text-anchor="middle" fill="#f2efe6" font-weight="700">Vercel (free)</text><text x="280" y="54" text-anchor="middle" fill="#b8c2bb">website + /api proxy</text>
+    <rect x="430" y="10" width="200" height="60" rx="5" fill="#14201c"/><text x="530" y="36" text-anchor="middle" fill="#f2efe6" font-weight="700">Render API (free, Singapore)</text><text x="530" y="54" text-anchor="middle" fill="#b8c2bb">Express · live stream (SSE)</text>
+    <rect x="430" y="100" width="200" height="60" rx="5" fill="#fffdf7" stroke="#0e1a24"/><text x="530" y="126" text-anchor="middle" font-weight="700">Render Postgres (free)</text><text x="530" y="144" text-anchor="middle" fill="#3a4651">prices, users · NOTIFY</text>
+    <line x1="124" y1="70" x2="200" y2="45" stroke="#0e1a24" stroke-width="1.6"/><text x="138" y="50" fill="#3a4651">pages, /api</text>
+    <line x1="360" y1="40" x2="430" y2="40" stroke="#0e1a24" stroke-width="1.6"/><text x="368" y="33" fill="#3a4651">+ secret</text>
+    <line x1="124" y1="95" x2="430" y2="62" stroke="#a2401f" stroke-width="1.6" stroke-dasharray="5 4"/><text x="230" y="98" fill="#a2401f">live prices (direct)</text>
+    <line x1="530" y1="70" x2="530" y2="100" stroke="#0e1a24" stroke-width="1.6"/>
+  </svg>
+
+  <h3>What "free" really means (the catches)</h3>
+  <table>
+    <tr><th style="width:26%">Catch</th><th>What happens</th><th style="width:30%">What we do</th></tr>
+    <tr><td>API falls asleep</td><td>After 15 minutes with no visitors the free API sleeps; the first visit then takes about 1 minute.</td><td>Phase A1 "waking up" screen; open the site 2 minutes before a demo.</td></tr>
+    <tr><td>Free database expires</td><td>Deleted 30 days after creation (+14 days grace), and no backups.</td><td>Create it close to the grading window; keep the 5-minute rebuild steps (below).</td></tr>
+    <tr><td>Keeping it awake with pings</td><td>Not offered by Render and likely counted as abuse.</td><td>Don't. Upgrade to $7/month only if a long always-on demo is required.</td></tr>
+    <tr><td>Live connection limit</td><td>Render ends a single long response after 100 minutes, and on every deploy.</td><td>Already handled: the browser reconnects and replays missed prices; 20 s keep-alive pings.</td></tr>
+    <tr><td>Vercel caching</td><td>New Vercel projects may cache proxied responses if the API allows it.</td><td>API sends <code>Cache-Control: no-store</code> on all <code>/api</code> answers (small change).</td></tr>
+    <tr><td>Vercel Hobby is non-commercial</td><td>Fine for an internship project; ads or sales would need Pro.</td><td>No ads or payments in Phase 1.</td></tr>
+  </table>
+</section>
+
+<section class="page">
+  <h3>Step by step</h3>
+  <div class="steps">
+    <div class="step"><b>Put the project in Git and on GitHub.</b> <code>git init</code>, add <code>.gitignore</code> (node_modules, .env, .pgdata, .next, test-results), first commit, push to a private GitHub repo. Hosts deploy from GitHub.</div>
+    <div class="step"><b>Create the database on Render.</b> New → PostgreSQL, region <b>Singapore</b>, version 16 or newer, free plan. Copy the <b>internal</b> URL (fast, no SSL needed inside Render) and the <b>external</b> URL (for seeding from your PC, add <code>?sslmode=require</code>).</div>
+    <div class="step"><b>Create the API on Render.</b> New → Web Service from the repo, root directory <code>backend</code>, region Singapore, free plan.<br>
+      Build command: <code>npm install</code><br>
+      Start command: <code>npm run db:migrate &amp;&amp; npm start</code> (the free plan has no pre-deploy step; migrations are safe to repeat).<br>
+      Health check path: <code>/api/health</code>.</div>
+    <div class="step"><b>Set the API's secrets</b> (Render → Environment):
+<pre>NODE_ENV=production
+DATABASE_URL=&lt;internal URL from step 2&gt;
+JWT_SECRET=&lt;random, 40+ characters&gt;
+PROXY_SECRET=&lt;random, 40+ characters, also used on Vercel&gt;
+FRONTEND_ORIGIN=https://&lt;your-project&gt;.vercel.app</pre>
+      The API refuses to start if any of these is missing; that is on purpose.</div>
+    <div class="step"><b>Load the sample data once.</b> From your PC: set <code>DATABASE_URL</code> to the external URL with <code>?sslmode=require</code>, then <code>npm run db:seed</code> in <code>backend</code>. It refuses if users already exist, so it cannot wipe real data.</div>
+    <div class="step"><b>Check the API.</b> Open <code>https://&lt;api&gt;.onrender.com/api/health</code> (expect <code>{"data":{"ok":true}}</code>) and <code>/api/materials?city=1</code>. Test the live stream: <code>curl -N "https://&lt;api&gt;/api/stream?city=1"</code> should print <code>retry: 5000</code>.</div>
+    <div class="step"><b>Verify the IP rule.</b> Our rate limits assume Render adds exactly one forwarding hop. A community test suggests it may add more. Add a temporary route that returns the forwarded-for header, compare with your real IP, adjust the hop count if needed, then remove the route.</div>
+    <div class="step"><b>Create the website on Vercel.</b> Import the repo, root directory <code>frontend</code>, framework Next.js. Environment (Production and Preview):
+<pre>API_URL=https://&lt;api&gt;.onrender.com
+NEXT_PUBLIC_STREAM_URL=https://&lt;api&gt;.onrender.com
+PROXY_SECRET=&lt;same value as Render&gt;</pre>
+      The build stops on purpose if any is missing. Deploy.</div>
+    <div class="step"><b>Connect the two.</b> Copy the final Vercel address into Render's <code>FRONTEND_ORIGIN</code> and redeploy the API (writes from other sites are refused).</div>
+    <div class="step"><b>Smoke test the live site</b> (10 minutes): home page loads, compare shows a lowest offer, sign in as each demo role, dealer changes a price and a second phone's compare page updates by itself, admin approves a held price, CSV downloads, phone layout at 375 px, "Use my location" works on HTTPS.</div>
+    <div class="step"><b>Watch it.</b> UptimeRobot (free) alerts by email if the site is down; Sentry (free) records errors from both parts; GitHub Actions runs tests on every push.</div>
+    <div class="step"><b>Submit.</b> Put the live link in <code>docs/SUBMISSION.md</code> and the submission form; keep demo logins only there, never on the public site.</div>
+  </div>
+
+  <div style="break-inside:avoid">
+  <h3>If the free database expires: rebuild in 5 minutes</h3>
+  <pre>1. Render: create a new free Postgres (Singapore) and copy its URLs
+2. Render API: paste the new internal URL into DATABASE_URL, redeploy (migrations run on start)
+3. Your PC: DATABASE_URL=&lt;external URL&gt;?sslmode=require  npm run db:seed</pre>
+
+  <h3>Paid upgrade later (about $13 / month)</h3>
+  <p>Render web service $7 (never sleeps, pre-deploy command for migrations) + Render Postgres $6 (does not expire, daily backups and 3-day restore). Vercel can stay free unless the site starts earning money.</p>
+  </div>
+</section>
+
+<!-- ============ TIMELINE ============ -->
+<section class="page">
+  <h2>7. Timeline and checklist</h2>
+  <table>
+    <tr><th style="width:18%">When</th><th>Work</th><th style="width:28%">Done when</th></tr>
+    <tr><td>Days 1–2</td><td>Phase A: readiness + friendly 503, one-command start, page-error guard, migration fingerprints, seed check, CI</td><td>One command starts everything; CI green on GitHub</td></tr>
+    <tr><td>Days 3–8</td><td>Phase B: home, location, login and sign-up, page upgrades, security upgrades, Kannada toggle</td><td>All browser journeys pass, including new ones for home, location and password reset</td></tr>
+    <tr><td>Day 9</td><td>Phase C: deploy to Render and Vercel, verify IP rule, smoke test</td><td>Live link works from a phone on mobile data</td></tr>
+    <tr><td>Day 10</td><td>Rehearse the 5 viva answers; record a 2-minute demo video as backup</td><td>Submission note has the link and logins</td></tr>
+  </table>
+
+  <h3>Phase B schedule (6 days)</h3>
+  <table>
+    <tr><th style="width:14%">Day</th><th>Work</th></tr>
+    <tr><td>1</td><td>Home page + city cards + "Use my location"</td></tr>
+    <tr><td>2</td><td>Login, sign-up in two steps, forgot password, email confirmation</td></tr>
+    <tr><td>3</td><td>Materials and Compare upgrades, WhatsApp and Call buttons</td></tr>
+    <tr><td>4</td><td>Supplier profile, dealer "update today's rates" screen</td></tr>
+    <tr><td>5</td><td>Admin queues, security headers, log out everywhere, action log</td></tr>
+    <tr><td>6</td><td>Kannada toggle, accessibility and speed checks, fix what the checks find</td></tr>
+  </table>
+
+  <h3>Submission checklist</h3>
+  <table>
+    <tr><th style="width:6%">✓</th><th>Item</th></tr>
+    <tr><td>☐</td><td>Live Vercel link opens the home page with real-looking rates</td></tr>
+    <tr><td>☐</td><td>API health is green; live price update seen on a second device</td></tr>
+    <tr><td>☐</td><td>All 7 brief pages plus the home page reachable, no dead links</td></tr>
+    <tr><td>☐</td><td>Sign in works for contractor, dealer and admin demo accounts</td></tr>
+    <tr><td>☐</td><td>Phone check at 375 px; "Use my location" works</td></tr>
+    <tr><td>☐</td><td>CI green; 24+ API tests and all browser journeys pass</td></tr>
+    <tr><td>☐</td><td>Demo logins only in the submission note, not on the public site</td></tr>
+    <tr><td>☐</td><td>Database created within 30 days of grading (free plan expiry)</td></tr>
+  </table>
+
+  <h3>How you'll know it worked (goals you can measure)</h3>
+  <ul>
+    <li>A first-time visitor on a phone sees a price for their city in <b>2 taps</b> and under <b>3 seconds</b> (once the server is awake).</li>
+    <li>A dealer updates all their rates on <b>one screen</b> in under <b>1 minute</b>.</li>
+    <li>No page ever shows a bare "500"; when the server sleeps, users see "waking up" and the page recovers by itself.</li>
+    <li>Brief KPIs visible on the admin page: suppliers registered, materials listed, comparisons made, engagement rate, update frequency.</li>
+  </ul>
+</section>
+
+<!-- ============ SOURCES ============ -->
+<section class="page">
+  <h2>8. What was checked and how</h2>
+  <ul>
+    <li><b>Instructor review and root causes</b>: a software-architect agent read the whole codebase and the brief; findings were checked against the code. The 24 API tests and 7 browser journeys were run and pass.</li>
+    <li><b>UI/UX</b>: UI/UX Pro Max design-system and UX searches; a research agent studied comparable Indian price portals and mobile-use facts (patterns only, no copying of anyone's branding).</li>
+    <li><b>Deployment</b>: a research agent checked current Vercel and Render documentation on 28 Nov 2026. Items marked "verify" in section 6 could not be confirmed and must be tested after deploying.</li>
+  </ul>
+
+  <h2 style="margin-top:14pt">9. Sources</h2>
+  <p class="muted" style="font-size:8.6pt">Fetched 27–28 Nov 2026. Prices and limits change; re-check before paying for anything.</p>
+  <table style="font-size:8.3pt">
+    <tr><th style="width:32%">Topic</th><th>Source</th></tr>
+    <tr><td>Vercel plans, limits, rewrites, env vars</td><td>vercel.com/docs/plans/hobby · /docs/limits · /docs/routing/rewrites · /docs/environment-variables · /docs/limits/fair-use-guidelines</td></tr>
+    <tr><td>Next.js 16 proxy</td><td>nextjs.org/docs (proxy file convention), bundled docs in node_modules/next/dist/docs</td></tr>
+    <tr><td>Render free tier, web services, deploys, health checks</td><td>render.com/docs/free · /docs/web-services · /docs/deploys · /docs/health-checks · render.com/pricing</td></tr>
+    <tr><td>Render SSE limits</td><td>render.com/articles/sse-vs-websockets-llm-streaming (2026-10-28)</td></tr>
+    <tr><td>Render Postgres</td><td>render.com/docs/postgresql-creating-connecting · /postgresql-backups · /postgresql-connection-pooling</td></tr>
+    <tr><td>Forwarded-for hop count (unverified)</td><td>community.render.com thread 35981; expressjs.com/en/guide/behind-proxies</td></tr>
+    <tr><td>Monitoring and CI</td><td>uptimerobot.com/pricing · sentry.io/pricing · docs.github.com (PostgreSQL service containers)</td></tr>
+    <tr><td>Indian price portals (patterns)</td><td>m.indiamart.com city pages · ofbusiness.com/prices · infralens.in/prices/steel/bangalore · bigmint.co (methodology)</td></tr>
+    <tr><td>User complaints</td><td>trustpilot.com (IndiaMART, Tradeindia) · consumercomplaints.in</td></tr>
+    <tr><td>Mobile and language context</td><td>gs.statcounter.com (India mobile OS) · IAMAI-Kantar 2024 report · Outlook Business / TechCrunch (WhatsApp Business)</td></tr>
+    <tr><td>Comparison tables, freshness</td><td>baymard.com (comparison tools) · nngroup.com/articles/mobile-tables · standards.digital.gov (content timeliness)</td></tr>
+    <tr><td>Accessibility and speed</td><td>w3.org/WAI (WCAG 2.2) · webaim.org · web.dev (Core Web Vitals thresholds) · infrequently.org (performance inequality gap)</td></tr>
+    <tr><td>Sunlight readability</td><td>University of Waterloo GI 2026 paper · Microsoft light-aware UI guidance</td></tr>
+  </table>
+  <p class="footer-note">NirmaanRate · Plan v3 · 28 Nov 2026. Sample dealers in the app are fictional. This plan does not change the data rules in Plan v2; it replaces v2's UI and deployment sections.</p>
+</section>
+
+</body>
+</html>
