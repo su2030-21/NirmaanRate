@@ -1,0 +1,26 @@
+# Secrets: never commit. Keep the templates.
+.env
+.env.*
+!.env.example
+
+# Local Postgres cluster (real data files)
+.pgdata/
+
+# Dependencies and build output
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+.vercel/
+
+# Test output
+test-results/
+playwright-report/
+coverage/
+
+# Machine-local settings and noise
+.claude/settings.local.json
+*.log
+*.pem
+.DS_Store
+Thumbs.db

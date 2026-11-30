@@ -1,0 +1,9 @@
+{
+  "name": "nirmaanrate",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "test": "npm --prefix backend test && npm --prefix frontend run test:e2e"
+  },
+  "engines": { "node": ">=22.18" }
+}
