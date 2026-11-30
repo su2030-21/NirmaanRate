@@ -196,7 +196,7 @@ Design stays frozen (`DESIGN.md`); no palette or dataset changes.
 | 10 | Run the E2E smoke test against the live URL (read-only journeys) | Green |
 | 11 | Enable the repo in Graphify (code map for later reviews) | Graphify lists it as indexed |
 
-**Rollback:** each push is a new deploy. On Vercel, use "Promote previous deployment"; on Render, use "Rollback" to the last good commit. Migrations only add things, so an older API still works with the newer database.
+**Rollback:** each push is a new deploy. On Vercel, use "Promote previous deployment"; on Render, use "Rollback" to the last good commit only if the release did **not** add a new database migration (`assertMigrated()` refuses to start if `schema_migrations` has an applied migration missing from disk—for releases with migrations, roll forward with a fix commit instead).
 
 ### 6C. Monitoring (free)
 - **Health:** the hourly tick job also calls `/api/health` and fails loudly (a red GitHub Actions run sends you an email) if the database is down.

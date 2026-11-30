@@ -13,6 +13,12 @@ if (!DEV && (password.length < 12 || password === DEMO_PASSWORD)) {
 }
 
 const url = process.env.DATABASE_URL || "postgres://nirmaan@localhost:5433/nirmaanrate";
+const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "::1", "[::1]"]);
+const dbHost = new URL(url).hostname;
+if (!LOOPBACK_HOSTS.has(dbHost) && (process.env.NODE_ENV !== "production" || password.length < 12 || password === DEMO_PASSWORD)) {
+  console.error("Not seeding: remote databases require NODE_ENV=production and a private SEED_PASSWORD (12+ characters, not the public demo password).");
+  process.exit(1);
+}
 const client = new pg.Client({ connectionString: url });
 await client.connect();
 

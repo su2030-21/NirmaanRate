@@ -397,9 +397,11 @@
 DATABASE_URL=&lt;internal URL from step 2&gt;
 JWT_SECRET=&lt;random, 40+ characters&gt;
 PROXY_SECRET=&lt;random, 40+ characters, also used on Vercel&gt;
-FRONTEND_ORIGIN=https://&lt;your-project&gt;.vercel.app</pre>
+FRONTEND_ORIGIN=https://&lt;your-project&gt;.vercel.app
+RESEND_API_KEY=&lt;your Resend API key&gt;
+MAIL_FROM=&lt;verified sender address&gt;</pre>
       The API refuses to start if any of these is missing; that is on purpose.</div>
-    <div class="step"><b>Load the sample data once.</b> From your PC: set <code>DATABASE_URL</code> to the external URL with <code>?sslmode=require</code>, then <code>npm run db:seed</code> in <code>backend</code>. It refuses if users already exist, so it cannot wipe real data.</div>
+    <div class="step"><b>Load the sample data once.</b> From your PC: set <code>NODE_ENV=production</code>, <code>SEED_PASSWORD=&lt;private 12+ char password&gt;</code>, and <code>DATABASE_URL</code> to the external URL with <code>?sslmode=require</code>, then run <code>npm run db:seed</code> in <code>backend</code>. It refuses if users already exist, so it cannot wipe real data.</div>
     <div class="step"><b>Check the API.</b> Open <code>https://&lt;api&gt;.onrender.com/api/health</code> (expect <code>{"data":{"ok":true}}</code>) and <code>/api/materials?city=1</code>. Test the live stream: <code>curl -N "https://&lt;api&gt;/api/stream?city=1"</code> should print <code>retry: 5000</code>.</div>
     <div class="step"><b>Verify the IP rule.</b> Our rate limits assume Render adds exactly one forwarding hop. A community test suggests it may add more. Add a temporary route that returns the forwarded-for header, compare with your real IP, adjust the hop count if needed, then remove the route.</div>
     <div class="step"><b>Create the website on Vercel.</b> Import the repo, root directory <code>frontend</code>, framework Next.js. Environment (Production and Preview):
@@ -417,7 +419,7 @@ PROXY_SECRET=&lt;same value as Render&gt;</pre>
   <h3>If the free database expires: rebuild in 5 minutes</h3>
   <pre>1. Render: create a new free Postgres (Singapore) and copy its URLs
 2. Render API: paste the new internal URL into DATABASE_URL, redeploy (migrations run on start)
-3. Your PC: DATABASE_URL=&lt;external URL&gt;?sslmode=require  npm run db:seed</pre>
+3. Your PC: NODE_ENV=production SEED_PASSWORD=&lt;private 12+ char password&gt; DATABASE_URL=&lt;external URL&gt;?sslmode=require  npm run db:seed</pre>
 
   <h3>Paid upgrade later (about $13 / month)</h3>
   <p>Render web service $7 (never sleeps, pre-deploy command for migrations) + Render Postgres $6 (does not expire, daily backups and 3-day restore). Vercel can stay free unless the site starts earning money.</p>

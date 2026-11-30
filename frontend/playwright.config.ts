@@ -19,7 +19,7 @@ export default defineConfig({
       url: `${API}/api/health`,
       reuseExistingServer: false,
       timeout: 120_000,
-      env: { NODE_ENV: "development", PORT: "4100", DATABASE_URL: process.env.E2E_DATABASE_URL ?? "postgres://nirmaan@localhost:5433/nirmaanrate_e2e" },
+      env: { NODE_ENV: "development", PORT: "4100", DATABASE_URL: process.env.E2E_DATABASE_URL || "postgres://nirmaan@localhost:5433/nirmaanrate_e2e" },
     },
     {
       // shortcut: builds into .next, so a later local `npm start` points at :4100 until the next `npm run build`.
