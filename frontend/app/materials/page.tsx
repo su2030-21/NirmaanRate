@@ -138,7 +138,8 @@ function Materials() {
         )}
       </form>
 
-      {rows.error ? <ErrorState message="Couldn't load prices. Check your connection and try again." onRetry={() => rows.reload()} />
+      {meta.error ? <ErrorState message="Couldn't load cities. Check your connection and try again." onRetry={() => meta.reload()} />
+        : rows.error ? <ErrorState message="Couldn't load prices. Check your connection and try again." onRetry={() => rows.reload()} />
         : rows.loading && !rows.data ? <BoardSkeleton />
         : !rows.data?.length ? (
           <EmptyState title="No materials match that search" body="Try a shorter word like “cement” or “sand”, or clear the filters.">

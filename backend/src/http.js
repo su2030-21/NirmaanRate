@@ -39,9 +39,10 @@ function errorHandler(err, req, res, _next) {
     return res.status(err.status).json({ error: err.code, message: err.message, ...(err.fields ? { fields: err.fields } : {}) });
   }
   if (err.type === "entity.parse.failed") return res.status(400).json({ error: "validation", message: "Request body isn't valid JSON." });
+  if (err.type === "entity.too.large") return res.status(413).json({ error: "too_large", message: "Request body is too large." });
   // Unique-violation races (double submit) surface as a clean conflict.
   if (err.code === "23505") return res.status(409).json({ error: "conflict", message: "That already exists." });
-  console.error(`[${req.method} ${req.originalUrl}]`, err);
+  console.error(`[${req.method} ${req.originalUrl}]`, process.env.NODE_ENV === "development" || process.env.NODE_ENV === "test" ? err : (err?.message ?? "Internal error"));
   res.status(500).json({ error: "server", message: "Something went wrong on our side. Try again." });
 }
 

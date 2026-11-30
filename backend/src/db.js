@@ -4,8 +4,17 @@ const { Pool, types } = require("pg");
 types.setTypeParser(1700, parseFloat);
 types.setTypeParser(20, (v) => parseInt(v, 10));
 
+const DEV = process.env.NODE_ENV === "development" || process.env.NODE_ENV === "test";
+if (!DEV && !process.env.DATABASE_URL) {
+  throw new Error("DATABASE_URL is required outside development/test");
+}
 const DATABASE_URL = process.env.DATABASE_URL || "postgres://nirmaan@localhost:5433/nirmaanrate";
-const pool = new Pool({ connectionString: DATABASE_URL, max: 10 });
+const pool = new Pool({
+  connectionString: DATABASE_URL,
+  max: 10,
+  idleTimeoutMillis: 30_000,
+  connectionTimeoutMillis: 10_000,
+});
 pool.on("error", (err) => console.error("pg pool error", err.message));
 
 const query = (text, params) => pool.query(text, params).then((r) => r.rows);

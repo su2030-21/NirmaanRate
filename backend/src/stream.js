@@ -44,7 +44,7 @@ router.get("/stream", async (req, res) => {
     const n = (perIp.get(ip) ?? 1) - 1;
     if (n) perIp.set(ip, n); else perIp.delete(ip);
   };
-  req.on("close", release);
+  res.on("close", release);
   try {
     // Validate ids so hub keys stay bounded.
     if (!(await one("SELECT 1 FROM cities WHERE id = $1", [city]))) throw new ApiError(400, "validation", "Unknown city.");
@@ -69,7 +69,7 @@ router.get("/stream", async (req, res) => {
   if (!hub.has(key)) hub.set(key, new Set());
   hub.get(key).add(res);
   const hb = setInterval(() => res.write(": ping\n\n"), 20_000);
-  req.on("close", () => {
+  res.on("close", () => {
     clearInterval(hb);
     hub.get(key)?.delete(res);
     if (!hub.get(key)?.size) hub.delete(key);

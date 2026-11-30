@@ -69,7 +69,7 @@ function Compare() {
   const here = `/compare/${materialId}?${sp.toString()}`;
 
   const inquire = (o: Offer) => {
-    const target = `/inquiries?new=1&supplier=${o.supplier.id}&material=${materialId}&qty=${qty}${d?.locality ? `&loc=${d.locality.id}` : ""}`;
+    const target = `/inquiries?new=1&supplier=${o.supplier.id}&material=${materialId}&qty=${d?.qty ?? qty}${d?.locality ? `&loc=${d.locality.id}` : ""}`;
     if (!user) return router.push(`/login?next=${encodeURIComponent(target)}`);
     if (user.role !== "contractor") return toast("Inquiries are sent from a contractor account.", "error");
     router.push(target);
@@ -158,7 +158,8 @@ function Compare() {
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
         <section aria-label="Offers" aria-busy={res.loading}>
-          {res.error ? <ErrorState message="Couldn't load prices. Check your connection and try again." onRetry={() => res.reload()} />
+          {meta.error ? <ErrorState message="Couldn't load comparison options. Check your connection and try again." onRetry={() => meta.reload()} />
+            : res.error ? <ErrorState message="Couldn't load prices. Check your connection and try again." onRetry={() => res.reload()} />
             : !d ? <LadderSkeleton />
             : d.offers.length === 0 ? (
               d.filteredOut > 0 ? (

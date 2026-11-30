@@ -13,7 +13,11 @@ if (process.env.VERCEL) {
 // so its origin must be in connect-src. https-only parts are skipped on plain-http localhost (dev and E2E).
 const dev = process.env.NODE_ENV === "development";
 const https = !!process.env.VERCEL;
-const streamOrigin = new URL(process.env.NEXT_PUBLIC_STREAM_URL ?? "http://localhost:4000").origin;
+const streamUrl = new URL(process.env.NEXT_PUBLIC_STREAM_URL ?? "http://localhost:4000");
+if (https && streamUrl.protocol !== "https:") {
+  throw new Error(`NEXT_PUBLIC_STREAM_URL must use https:// on Vercel (got ${streamUrl.origin}).`);
+}
+const streamOrigin = streamUrl.origin;
 const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,

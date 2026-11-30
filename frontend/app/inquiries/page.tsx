@@ -171,6 +171,7 @@ function NewInquiry({ onClose, onSent }: { onClose: () => void; onSent: () => vo
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (meta.loading || (supplierId && sup.loading)) return;
     const payload = { supplierId: supplierId || 0, materialId: materialId || 0, quantity, localityId: localityId || null, note };
     setBusy(true); setErr({});
     try { await createInquiry(payload); toast(`Inquiry sent to ${sup.data?.supplier.name}.`); onSent(); onClose(); }
@@ -196,9 +197,9 @@ function NewInquiry({ onClose, onSent }: { onClose: () => void; onSent: () => vo
           </select>
         </Field>
         <Field id="materialId" label="Material" required error={err.materialId} hint={rate ? `Listed at ${rupees(rate.price, true)} / ${UNIT_LABEL[rate.material.unit].one} ex-GST` : undefined}>
-          <select {...describe("materialId", err.materialId, !!rate)} value={materialId} onChange={(e) => setMaterialId(e.target.value ? +e.target.value : "")} className={inputCls} disabled={!sup.data}>
+          <select {...describe("materialId", err.materialId, !!rate)} value={materialId} onChange={(e) => setMaterialId(e.target.value ? +e.target.value : "")} className={inputCls} disabled={!sup.data || sup.loading}>
             <option value="">{sup.loading && supplierId ? "Loading rates…" : "Choose a material"}</option>
-            {sup.data?.rates.map((r) => <option key={r.material.id} value={r.material.id}>{r.material.name}</option>)}
+            {!sup.loading && sup.data?.rates.map((r) => <option key={r.material.id} value={r.material.id}>{r.material.name}</option>)}
           </select>
         </Field>
         <Field id="quantity" label={`Quantity${rate ? ` (${UNIT_LABEL[rate.material.unit].many})` : ""}`} required error={err.quantity}>
