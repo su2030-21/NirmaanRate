@@ -2,6 +2,9 @@
 import pg from "pg";
 import bcrypt from "bcryptjs";
 import { buildSeed, DEMO_PASSWORD } from "./seed-data.mts";
+import guard from "./seed-guard.js";
+
+const { parseDatabaseUrl, isLoopbackHost } = guard;
 
 // DEMO_PASSWORD is public (repo, login page in dev), so outside development/test every seeded login,
 // including the admin, must use a private SEED_PASSWORD. Same dev rule as src/auth.js.
@@ -13,13 +16,16 @@ if (!DEV && (password.length < 12 || password === DEMO_PASSWORD)) {
 }
 
 const url = process.env.DATABASE_URL || "postgres://nirmaan@localhost:5433/nirmaanrate";
-const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "::1", "[::1]"]);
-const dbHost = new URL(url).hostname;
-if (!LOOPBACK_HOSTS.has(dbHost) && (process.env.NODE_ENV !== "production" || password.length < 12 || password === DEMO_PASSWORD)) {
+const dbConfig = parseDatabaseUrl(url);
+if (!dbConfig) {
+  console.error("Not seeding: DATABASE_URL is invalid.");
+  process.exit(1);
+}
+if (!isLoopbackHost(dbConfig.host) && (process.env.NODE_ENV !== "production" || password.length < 12 || password === DEMO_PASSWORD)) {
   console.error("Not seeding: remote databases require NODE_ENV=production and a private SEED_PASSWORD (12+ characters, not the public demo password).");
   process.exit(1);
 }
-const client = new pg.Client({ connectionString: url });
+const client = new pg.Client(dbConfig);
 await client.connect();
 
 const { rows: [{ n }] } = await client.query("SELECT count(*)::int AS n FROM users");

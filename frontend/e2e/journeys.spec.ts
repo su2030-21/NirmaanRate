@@ -184,3 +184,29 @@ test("home: refusing location falls back to choosing a city", async ({ browser }
   await page.getByRole("button", { name: "Use my location" }).click();
   await expect(page.getByText("No problem. Choose your city below.")).toBeVisible({ timeout: 15_000 });
 });
+
+test("compare: metadata load error clears aria-busy on the offers section", async ({ page }) => {
+  await page.route("**/api/meta", (route) =>
+    route.fulfill({ status: 400, contentType: "application/json", body: JSON.stringify({ error: "unavailable", message: "Simulated metadata failure." }) }),
+  );
+  await page.goto("/compare/1");
+  await expect(page.getByText("Couldn't load comparison options. Check your connection and try again.")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Offers" })).toHaveAttribute("aria-busy", "false");
+});
+
+test("inquiries: form disables submission and explains while waiting for supplier data", async ({ page }) => {
+  await signIn(page, "ravi.kumar@demo.nirmaanrate.in");
+  let releaseSupplier!: () => void;
+  const gate = new Promise<void>((resolve) => { releaseSupplier = resolve; });
+  await page.route("**/api/suppliers/1", async (route) => {
+    await gate;
+    await route.continue();
+  });
+  await page.goto("/inquiries?new=1&supplier=1&material=1&qty=100");
+  const submitBtn = page.locator("form").getByRole("button", { name: "Send inquiry" });
+  await expect(submitBtn).toBeDisabled();
+  await expect(page.getByRole("status").filter({ hasText: /Loading supplier/ })).toBeVisible();
+  releaseSupplier();
+  await expect(submitBtn).toBeEnabled();
+  await expect(page.getByRole("status").filter({ hasText: /Loading supplier/ })).toBeHidden();
+});

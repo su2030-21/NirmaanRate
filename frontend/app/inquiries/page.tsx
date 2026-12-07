@@ -168,13 +168,15 @@ function NewInquiry({ onClose, onSent }: { onClose: () => void; onSent: () => vo
   const localities = meta.data?.localities.filter((l) => l.cityId === city?.id) ?? [];
   // An area from another city (supplier changed) is dropped rather than sent.
   const localityId = localities.some((l) => l.id === pickedLoc) ? pickedLoc : "";
+  const loadError = meta.error || (supplierId ? sup.error : null);
+  const waitingForData = meta.loading || (!!supplierId && sup.loading);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (meta.loading || (supplierId && sup.loading)) return;
+    if (waitingForData || loadError) return;
     const payload = { supplierId: supplierId || 0, materialId: materialId || 0, quantity, localityId: localityId || null, note };
     setBusy(true); setErr({});
-    try { await createInquiry(payload); toast(`Inquiry sent to ${sup.data?.supplier.name}.`); onSent(); onClose(); }
+    try { await createInquiry(payload); toast(`Inquiry sent to ${sup.data?.supplier.name ?? "the supplier"}.`); onSent(); onClose(); }
     catch (x) { const a = x as ApiError; setErr(Object.keys(a.fields).length ? a.fields : { form: a.message }); }
     finally { setBusy(false); }
   };
@@ -214,10 +216,21 @@ function NewInquiry({ onClose, onSent }: { onClose: () => void; onSent: () => vo
         <Field id="note" label="Note to supplier" hint="Delivery date, site access, brand preference" error={err.note} className="sm:col-span-2">
           <textarea {...describe("note", err.note, true)} rows={3} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} className={cx(inputCls, "py-2")} />
         </Field>
+        {loadError && !waitingForData && (
+          <p className="text-sm text-stale sm:col-span-2" role="alert">
+            Couldn&apos;t load {meta.error ? "suppliers and areas" : "supplier rates"}.{" "}
+            <button type="button" className="font-medium underline underline-offset-4" onClick={() => (meta.error ? meta.reload() : sup.reload())}>Try again</button>
+          </p>
+        )}
         {err.form && <p className="text-sm text-stale sm:col-span-2" role="alert">{err.form}</p>}
-        <div className="flex flex-wrap gap-2 sm:col-span-2">
-          <Button type="submit" loading={busy}>Send inquiry</Button>
+        <div className="flex flex-wrap items-center gap-2 sm:col-span-2">
+          <Button type="submit" loading={busy} disabled={waitingForData || !!loadError}>Send inquiry</Button>
           <Button type="button" variant="secondary" onClick={onClose}>Cancel</Button>
+          {waitingForData && (
+            <p className="text-sm text-ink-2" role="status">
+              {meta.loading ? "Loading suppliers and areas…" : "Loading supplier rates…"}
+            </p>
+          )}
         </div>
       </form>
     </section>

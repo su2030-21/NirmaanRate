@@ -13,6 +13,7 @@ const plexSans = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600
 const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-plex-mono", display: "swap" });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://nirmaanrate.vercel.app"),
   title: { default: "NirmaanRate · Construction material prices from local dealers", template: "%s · NirmaanRate" },
   description: "Compare today's cement, TMT steel, sand, aggregate, brick and block rates from verified dealers in your city, with GST and delivery added.",
 };

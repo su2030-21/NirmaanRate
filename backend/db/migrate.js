@@ -5,9 +5,10 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
-const { pool } = require("../src/db");
+const { assertLoopbackDatabaseUrl } = require("./seed-guard");
 
 const DIR = path.join(__dirname, "migrations");
+let connectedPool;
 
 function files() {
   return fs.readdirSync(DIR).filter((f) => f.endsWith(".sql")).sort().map((name) => {
@@ -38,6 +39,9 @@ async function migrate({ reset = false } = {}) {
   if (reset && !["development", "test"].includes(process.env.NODE_ENV)) {
     throw new Error("--reset drops all data; it only runs with NODE_ENV=development or test.");
   }
+  if (reset) assertLoopbackDatabaseUrl(process.env.DATABASE_URL || "postgres://nirmaan@localhost:5433/nirmaanrate");
+  const { pool } = require("../src/db");
+  connectedPool = pool;
   const c = await pool.connect();
   try {
     await c.query("SELECT pg_advisory_lock(727001)"); // two deploys starting at once must not both migrate
@@ -66,7 +70,8 @@ async function migrate({ reset = false } = {}) {
 }
 
 /** For the API at start-up: refuse to serve on a schema that is behind, or that differs from the files. */
-async function assertMigrated(db = pool) {
+async function assertMigrated(db) {
+  if (!db) db = require("../src/db").pool;
   let s;
   try { s = await status(db); } catch { throw new Error("Database schema is not set up: run npm run db:migrate"); }
   const problems = [
@@ -81,5 +86,5 @@ module.exports = { migrate, assertMigrated };
 if (require.main === module) {
   migrate({ reset: process.argv.includes("--reset") })
     .catch((e) => { console.error(e.message); process.exitCode = 1; })
-    .finally(() => pool.end());
+    .finally(() => connectedPool?.end());
 }

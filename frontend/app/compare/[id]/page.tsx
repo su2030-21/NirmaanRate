@@ -157,7 +157,7 @@ function Compare() {
       </section>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <section aria-label="Offers" aria-busy={res.loading}>
+        <section aria-label="Offers" aria-busy={res.loading && !meta.error}>
           {meta.error ? <ErrorState message="Couldn't load comparison options. Check your connection and try again." onRetry={() => meta.reload()} />
             : res.error ? <ErrorState message="Couldn't load prices. Check your connection and try again." onRetry={() => res.reload()} />
             : !d ? <LadderSkeleton />
